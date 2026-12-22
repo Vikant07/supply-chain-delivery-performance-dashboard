@@ -303,21 +303,22 @@ savings, ROI, or causal improvement is claimed.
 -   Currency convention was not independently confirmed; freight values
     are shown in dataset currency units without assigning a currency
     symbol.
--   The Power BI PBIX/DAX model was not supplied for independent
-    measure-level validation.
+-   The Power BI PBIX is included, but its data model, DAX measures, and
+    report interactions were not independently executed in Power BI Desktop.
 -   The notebook was reviewed, but its full original raw-data workflow
     was not independently rerun from raw source files.
 
 ## 12. Files in This Repository
 
-Add the following project artifacts to their corresponding folders:
+The repository currently includes:
 
--   Cleaned CSV tables
--   Jupyter notebook
--   SQL analysis script
--   Power BI screenshots and, if available, PBIX file
--   Final project report (PDF and editable DOCX)
--   Executive presentation (PPTX)
+-   Nine cleaned CSV tables under data/cleaned data/
+-   Jupyter notebook under notebooks/
+-   SQLite analysis script under sql/
+-   Editable Power BI PBIX and four dashboard screenshots under powerbi/
+-   Project report in PDF and editable DOCX formats under reports/
+-   Executive presentation in PPTX format under reports/
+-   Business problem brief in the repository root
 
 ## 13. Author
 
