@@ -8,9 +8,7 @@ customer review scores.
 
 > **Evidence note:** Headline metrics below were recalculated from the
 > supplied nine cleaned CSV tables and cross-checked against the
-> supplied SQLite SQL analysis. The Power BI dashboard was reviewed from
-> screenshots; its PBIX/DAX model was not supplied for independent
-> measure-level validation. The Python notebook was reviewed but not
+> supplied SQLite SQL analysis. The PBIX dashboard and screenshots are included. The report was reviewed visually from screenshots; DAX measures and interactions were not independently executed in Power BI Desktop. The Python notebook was reviewed but not
 > executed end-to-end because its original raw-data path was not
 > included.
 
