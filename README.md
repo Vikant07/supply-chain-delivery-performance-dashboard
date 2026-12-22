@@ -178,48 +178,29 @@ itself establish that seller location causes delivery delays.
 
 ## 6. Repository Structure
 
-Recommended GitHub repository layout:
+The current repository contains these project assets:
 
-``` text
-olist-ecommerce-fulfilment-analysis/
-│
+```text
+.
 ├── README.md
-├── LICENSE
-├── .gitignore
-│
+├── Olist_Ecommerce_Business_Problem.pdf
 ├── data/
-│   └── cleaned/
-│       ├── customers_clean.csv
-│       ├── geolocation_clean.csv
-│       ├── order_items_clean.csv
-│       ├── payments_clean.csv
-│       ├── reviews_clean.csv
-│       ├── orders_clean.csv
-│       ├── products_clean.csv
-│       ├── sellers_clean.csv
-│       └── category_translation_clean.csv
-│
+│   └── cleaned data/ (nine cleaned CSV tables)
 ├── notebooks/
-│   └── Olist_Ecommerce_Complete_Analysis_Easy_to_Intermediate.ipynb
-│
+│   └── Olist_Ecommerce_Complete_Analysis.ipynb
 ├── sql/
-│   └── Olist_Ecommerce_SQL_Analysis_Beginner_Intermediate.sql
-│
-├── dashboard/
-│   ├── power_bi_dashboard_screenshots/
-│   └── Olist_Dashboard.pbix
-│
-├── reports/
-│   ├── Olist_Fulfilment_Delivery_Analysis_Report.pdf
-│   └── Olist_Fulfilment_Delivery_Analysis_Report.docx
-│
-└── presentation/
+│   └── Olist_Ecommerce_SQL_Analysis.sql
+├── powerbi/
+│   ├── Supply Chain Delivery Performance Dashboard.pbix
+│   ├── overview.png
+│   ├── page 2.png
+│   ├── page 3.png
+│   └── page 4.png
+└── reports/
+    ├── Olist_Fulfilment_Delivery_Analysis_Report.pdf
+    ├── Olist_Fulfilment_Delivery_Analysis_Report (1).docx
     └── Olist_Fulfilment_Delivery_Executive_Presentation.pptx
 ```
-
-Only include the `.pbix` file if you actually have it. The screenshots
-can be included as evidence, but they are not a substitute for the
-editable Power BI model.
 
 ## 7. Methodology
 
