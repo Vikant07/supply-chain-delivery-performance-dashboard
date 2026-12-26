@@ -300,7 +300,8 @@ LEFT JOIN sellers_clean AS s
 
 -- ============================================================================
 -- SECTION 5: OVERALL DELIVERY KPI SUMMARY
--- Denominator: delivered orders with delivery_days and delay_days available.
+-- Denominator: delivered orders with purchase, actual-delivery and estimated-delivery dates available.
+-- AVG(avg_review_score) is an order-weighted average of each order's review average.
 -- ============================================================================
 
 SELECT
@@ -313,7 +314,7 @@ SELECT
     ) AS late_delivery_rate_percent,
     ROUND(AVG(delivery_days), 2) AS average_delivery_days,
     ROUND(AVG(delay_days), 2) AS average_delay_days,
-    ROUND(AVG(avg_review_score), 2) AS average_review_score,
+    ROUND(AVG(avg_review_score), 2) AS order_weighted_average_review_score,
     ROUND(AVG(total_freight_value), 2) AS average_total_freight_per_order
 FROM v_order_level_analysis
 WHERE order_status = 'delivered'
@@ -323,7 +324,8 @@ WHERE order_status = 'delivered'
 
 -- ============================================================================
 -- SECTION 6: REVIEW SCORE — LATE VS ON-TIME / EARLY ORDERS
--- Only orders with a recorded review score are included in the average.
+-- Each order contributes its own average review score once. This is an order-weighted comparison,
+-- not a review-record-weighted average when orders have different review counts.
 -- ============================================================================
 
 SELECT
@@ -333,7 +335,7 @@ SELECT
     END AS delivery_status,
     COUNT(*) AS eligible_orders,
     COUNT(avg_review_score) AS orders_with_review,
-    ROUND(AVG(avg_review_score), 2) AS average_review_score,
+    ROUND(AVG(avg_review_score), 2) AS order_weighted_average_review_score,
     ROUND(AVG(delivery_days), 2) AS average_delivery_days,
     ROUND(AVG(delay_days), 2) AS average_delay_days
 FROM v_order_level_analysis
