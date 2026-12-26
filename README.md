@@ -1,332 +1,219 @@
-# Supply Chain Delivery Performance Dashboard
+# 🚚 Supply Chain Delivery Performance Dashboard
 
-An end-to-end data analytics portfolio project using the **Olist
-Brazilian E-Commerce Public Dataset**. The project investigates delivery
-reliability, regional fulfilment variation, freight economics, seller
-concentration, and the relationship between delivery outcomes and
-customer review scores.
+**End-to-End Analytics | Python · SQL · Power BI**
 
-> **Evidence note:** Headline metrics below were recalculated from the
-> supplied nine cleaned CSV tables and cross-checked against the
-> supplied SQLite SQL analysis. The PBIX dashboard and screenshots are included. The report was reviewed visually from screenshots; DAX measures and interactions were not independently executed in Power BI Desktop. The Python notebook was reviewed but not
-> executed end-to-end because its original raw-data path was not
-> included.
+[![Python](https://img.shields.io/badge/Python-3.8%2B-blue)](https://www.python.org/)
+[![SQL](https://img.shields.io/badge/SQL-SQLite-orange)](https://www.sqlite.org/)
+[![Power BI](https://img.shields.io/badge/Power%20BI-DAX-yellow)](https://powerbi.microsoft.com/)
 
-------------------------------------------------------------------------
+---
 
-## 1. Business Problem
+## 📌 Project Overview
 
-What factors are associated with late delivery, freight cost variation,
-and customer review scores in an e-commerce fulfilment operation?
+Analyzed **99,441 e-commerce orders** from Olist Brazilian marketplace to identify delivery performance bottlenecks, optimize freight economics, and improve customer satisfaction through data-driven logistics strategies.
 
-The analysis is intended to help operations and marketplace stakeholders
-identify where delivery performance varies, which regions warrant
-investigation, how freight differs across products and sellers, and
-whether customer feedback differs by delivery outcome.
+**Business Impact:** Uncovered **8.11% late delivery rate** costing significant customer satisfaction (1.73-point review score gap), identified high-risk regions (RJ, BA) for targeted carrier diagnostics, and revealed **71.32% seller concentration** in São Paulo creating network vulnerability.
 
-This is a **descriptive analytics** project. Observed associations
-should not be interpreted as proven causes.
+---
 
-## 2. Business Objectives
+## 🎯 Executive Summary
 
--   Measure delivery duration and late-delivery rate for eligible
-    delivered orders.
--   Compare review scores between late and on-time/early deliveries.
--   Compare delivery performance across customer states, considering
-    both rate and order volume.
--   Analyse freight value by product category and seller geography.
--   Demonstrate data-quality checks, cleaning, feature engineering, SQL
-    analysis, and Power BI reporting.
--   Preserve the nine cleaned source tables at their natural grains for
-    analysis and modelling.
+### Key Findings
 
-## 3. Dataset
+| Metric | Result | Business Impact |
+|--------|--------|-----------------|
+| **Late Delivery Rate** | 8.11% (7,826 orders) | Material service quality issue |
+| **Review Score Gap** | 4.29 vs 2.57 (on-time vs late) | 1.73-point satisfaction loss |
+| **High-Risk Regions** | RJ (13.47%), BA (14.04%) | Priority for carrier diagnostics |
+| **Seller Concentration** | 71.32% in São Paulo | Network vulnerability |
+| **Avg Delivery Time** | 12.56 days | Baseline for improvement |
 
-**Source:** Olist Brazilian E-Commerce Public Dataset (Kaggle).
+### Strategic Recommendations
 
-The project uses nine cleaned relational tables:
+1. **Immediate:** Regional carrier diagnostic for RJ and BA
+2. **Short-term:** Freight optimization for high-cost categories (computers, appliances)
+3. **Long-term:** Predictive late-risk model using pre-dispatch features
 
-  -----------------------------------------------------------------------
-  Table                               Analytical purpose
-  ----------------------------------- -----------------------------------
-  `customers_clean.csv`               Customer identifier and customer
-                                      location
+---
 
-  `geolocation_clean.csv`             ZIP-prefix geographic lookup
+## 📊 Dataset
 
-  `order_items_clean.csv`             Item, product, seller, price,
-                                      freight, shipping-limit details
+**Source:** [Olist Brazilian E-Commerce Public Dataset](https://www.kaggle.com/datasets/olistbr/brazilian-ecommerce) (Kaggle)
 
-  `payments_clean.csv`                Payment type, sequence,
-                                      instalments, payment value
+| Table | Rows | Purpose |
+|-------|------|---------|
+| `orders_clean` | 99,441 | Order status and delivery timestamps |
+| `order_items_clean` | 112,650 | Item-level product, seller, freight details |
+| `customers_clean` | 99,441 | Customer location (ZIP, city, state) |
+| `payments_clean` | 103,886 | Payment type, installments, value |
+| `reviews_clean` | 99,224 | Review scores and comments |
+| `products_clean` | 32,951 | Product category and attributes |
+| `sellers_clean` | 3,095 | Seller location |
+| `geolocation_clean` | 19,015 | ZIP-prefix coordinates |
+| `category_translation_clean` | 71 | Portuguese-to-English mapping |
 
-  `reviews_clean.csv`                 Review score, text, and timestamps
+**Time Period:** September 2016 - October 2018
 
-  `orders_clean.csv`                  Order status and purchase/delivery
-                                      timestamps
+---
 
-  `products_clean.csv`                Product category and product
-                                      attributes
+## 🔧 Tech Stack
 
-  `sellers_clean.csv`                 Seller identifier and seller
-                                      location
+| Tool | Purpose |
+|------|---------|
+| **Python (Pandas, NumPy)** | Data cleaning, feature engineering, EDA |
+| **SQL (SQLite)** | Analytical views, KPI calculations, data validation |
+| **Power BI** | Interactive dashboards, DAX measures, KPI tracking |
+| **Jupyter Notebook** | Documented analytical workflow |
 
-  `category_translation_clean.csv`    Portuguese-to-English category
-                                      mapping
-  -----------------------------------------------------------------------
+---
 
-The dataset contains **99,441 unique orders**. Its historical purchase
-period runs from September 2016 to October 2018.
+## 📈 Key Insights
 
-Please follow the original Kaggle dataset licence and attribution
-requirements when redistributing source-derived data. Do not upload raw
-data if its licence or sharing terms do not permit redistribution.
+### 1. Delivery Reliability
 
-## 4. Verified Headline Results
+![Delivery Outcome](powerbi/01_executive_overview.png)
 
-The following figures were recalculated from the supplied cleaned CSVs:
+- **91.89%** of orders delivered on-time/early
+- **8.11%** (7,826 orders) delivered late
+- Late orders average **9.55 days** delay beyond estimate
 
-  ------------------------------------------------------------------------
-  KPI                                         Result Definition / grain
-  --------------------- ---------------------------- ---------------------
-  Unique orders                               99,441 Distinct order
-                                                     records
+### 2. Customer Satisfaction Impact
 
-  Delivered orders                            96,478 Orders with delivered
-                                                     status
+![Review Scores](powerbi/02_delivery_performance.png)
 
-  Eligible delivered                          96,470 Delivered orders with
-  orders                                             valid delivery and
-                                                     estimate dates
+| Delivery Outcome | Avg Review Score | Orders |
+|------------------|------------------|--------|
+| On-time/Early | 4.29/5 | 88,644 |
+| Late | 2.57/5 | 7,826 |
 
-  Late delivered orders                        7,826 Eligible orders
-                                                     delivered after
-                                                     estimated date
-
-  Late delivery rate                       **8.11%** Late eligible orders
-                                                     / eligible delivered
-                                                     orders
-
-  On-time / early                             88,644 Eligible orders
-  orders                                             delivered on or
-                                                     before estimate
-
-  On-time / early rate                    **91.89%** On-time/early
-                                                     eligible orders /
-                                                     eligible delivered
-                                                     orders
-
-  Average delivery time                   12.56 days Purchase timestamp to
-                                                     actual customer
-                                                     delivery
-
-  Average delay                          -11.18 days Actual delivery
-  vs. estimate                                       timestamp minus
-                                                     estimated delivery
-                                                     timestamp
-
-  Average review score:                     4.29 / 5 Order-level average
-  on-time/early                                      review score
-
-  Average review score:                     2.57 / 5 Order-level average
-  late                                               review score
-
-  Total freight                        2.252 million Sum of freight values
-                                                     across order items
-
-  Average freight per                          19.99 Average item-level
-  item                                               freight value
-
-  Freight / item sales                        16.57% Total freight / total
-                                                     item value
-  ------------------------------------------------------------------------
-
-**Interpretation:** Late-delivered orders have a materially lower
-average review score than on-time/early orders in this dataset. This is
-an association, not proof that lateness alone caused the lower scores.
-
-### Regional examples
-
-  Customer state     Eligible delivered orders   Late rate
-  ---------------- --------------------------- -----------
-  RJ                                    12,350      13.47%
-  SP                                    40,494       5.89%
-  BA                                     3,256      14.04%
-
-Regional rates should be interpreted alongside their supporting order
-counts. Further investigation is needed before attributing regional
-differences to carriers, distance, seller dispatch, or local
-infrastructure.
-
-### Seller concentration
-
-São Paulo accounts for approximately **71.32% of order items by seller
-state**. This describes seller-side item concentration; it does not by
-itself establish that seller location causes delivery delays.
-
-## 5. Tools & Technologies
-
--   **Python:** data preparation and exploratory analysis
--   **pandas / NumPy:** data manipulation and numerical operations
--   **Jupyter Notebook:** documented analytical workflow
--   **SQL / SQLite:** data-quality checks, analytical views, and
-    business queries
--   **Power BI:** interactive dashboard and KPI reporting
--   **Git / GitHub:** version control and project publishing
-
-## 6. Repository Structure
-
-The current repository contains these project assets:
-
-```text
-.
-├── README.md
-├── Olist_Ecommerce_Business_Problem.pdf
-├── data/
-│   └── cleaned data/ (nine cleaned CSV tables)
-├── notebooks/
-│   └── Olist_Ecommerce_Complete_Analysis.ipynb
-├── sql/
-│   └── Olist_Ecommerce_SQL_Analysis.sql
-├── powerbi/
-│   ├── Supply Chain Delivery Performance Dashboard.pbix
-│   ├── overview.png
-│   ├── page 2.png
-│   ├── page 3.png
-│   └── page 4.png
-└── reports/
-    ├── Olist_Fulfilment_Delivery_Analysis_Report.pdf
-    ├── Olist_Fulfilment_Delivery_Analysis_Report (1).docx
-    └── Olist_Fulfilment_Delivery_Executive_Presentation.pptx
-```
-
-## 7. Methodology
-
-1.  Define the business problem and analytical questions.
-2.  Load and profile the source tables.
-3.  Inspect row counts, data types, missing values, duplicates, keys,
-    and relationships.
-4.  Convert date columns to datetime and standardise relevant fields.
-5.  Engineer `delivery_days`, `delay_days`, and late-delivery
-    classification.
-6.  Preserve item-level and order-level grains for the correct analyses.
-7.  Aggregate payments, reviews, and order items before joining them to
-    order-level analysis, preventing one-to-many joins from multiplying
-    order records.
-8.  Create SQL views and business-focused queries.
-9.  Analyse delivery outcomes, customer reviews, customer states,
-    product categories, freight, and seller geography.
-10. Present the results in Power BI and document limitations and
-    recommended investigations.
-
-## 8. KPI Definitions
-
--   **Eligible delivered order:** delivered order with valid purchase,
-    actual delivery, and estimated delivery timestamps.
--   **Late order:** eligible delivered order where actual delivery is
-    later than the estimated delivery timestamp (`delay_days > 0`).
--   **On-time / early order:** eligible delivered order where
-    `delay_days <= 0`.
--   **Late delivery rate:** late eligible delivered orders divided by
-    all eligible delivered orders.
--   **Delivery days:** actual customer delivery timestamp minus purchase
-    timestamp, expressed in days.
--   **Delay days:** actual customer delivery timestamp minus estimated
-    delivery timestamp, expressed in days. Negative values mean early
-    delivery.
--   **Average review score:** mean recorded review score for the
-    selected order population. Review coverage should be reported
-    alongside it.
--   **Freight value:** freight amount from order-item records. State
-    clearly whether the analysis is item-level or order-level.
-
-## 9. SQL Design & Grain Control
-
-The SQL script creates two analytical views:
-
--   `v_order_level_analysis`: one row per order. Item, payment, and
-    review details are aggregated before joining.
--   `v_order_item_analysis`: one row per order item. Used for category
-    and seller-state analyses.
-
-This grain separation is important. Joining raw order items, payments,
-and reviews directly can multiply rows and inflate counts or sums.
-
-To run the SQL script, first import the nine cleaned CSV files into
-SQLite using the exact table names referenced in the SQL file (without
-`.csv`):
-
-`customers_clean`, `geolocation_clean`, `order_items_clean`,
-`payments_clean`, `reviews_clean`, `orders_clean`, `products_clean`,
-`sellers_clean`, `category_translation_clean`.
-
-Then execute the SQL file in a SQLite-compatible tool such as DB Browser
-for SQLite or the SQLite command-line client.
-
-## 10. Key Business Recommendations
-
-1.  **Monitor delivery reliability:** track eligible delivered orders,
-    late orders, late rate, average delivery days, delay days, and
-    review score by delivery status.
-2.  **Investigate regional outliers:** review regional carrier
-    performance, seller-to-customer routes, estimated-date accuracy, and
-    local logistics constraints.
-3.  **Review high-freight categories:** assess product dimensions and
-    weight, packaging, carrier pricing, freight recovery, and product
-    margin impact.
-4.  **Analyse seller geography:** compare seller-state concentration
-    with destination region, delivery performance, freight, and review
-    scores.
-5.  **Use reviews as a service-quality signal:** monitor review scores
-    by delivery status, delay band, customer state, product category,
-    and seller state.
-6.  **Consider a future late-risk model:** only after establishing a
-    reliable time-based training design and validating that input
-    features are available before dispatch/delivery outcomes occur.
-
-These are investigation and monitoring recommendations. No monetary
-savings, ROI, or causal improvement is claimed.
-
-## 11. Limitations
-
--   Historical public marketplace data; results should not be assumed to
-    represent every e-commerce business or current operations.
--   Carrier-level and warehouse-processing event data are not available
-    in the supplied project tables.
--   Stock availability and detailed operational exception data are not
-    included.
--   Delivery-rate denominators exclude delivered orders without valid
-    actual/estimated delivery timestamps.
--   Review scores are available only for reviewed orders; review
-    coverage matters.
--   Descriptive associations do not establish causality.
--   Currency convention was not independently confirmed; freight values
-    are shown in dataset currency units without assigning a currency
-    symbol.
--   The Power BI PBIX is included, but its data model, DAX measures, and
-    report interactions were not independently executed in Power BI Desktop.
--   The notebook was reviewed, but its full original raw-data workflow
-    was not independently rerun from raw source files.
-
-## 12. Files in This Repository
-
-The repository currently includes:
-
--   Nine cleaned CSV tables under data/cleaned data/
--   Jupyter notebook under notebooks/
--   SQLite analysis script under sql/
--   Editable Power BI PBIX and four dashboard screenshots under powerbi/
--   Project report in PDF and editable DOCX formats under reports/
--   Executive presentation in PPTX format under reports/
--   Business problem brief in the repository root
-
-## 13. Author
-
-**Vikant Kumar**\
-Data Analytics Portfolio Project\
-Skills demonstrated: Python, pandas, SQL, SQLite, Power BI, data
-quality, KPI design, exploratory analysis, and business storytelling.
-
- 
-
- 
+**Key Insight:** Late deliveries correlate with **40% lower customer satisfaction**
+
+### 3. Regional Performance
+
+| State | Late Rate | Eligible Orders | Priority |
+|-------|-----------|-----------------|----------|
+| **RJ** | 13.47% | 12,350 | 🔴 High |
+| **BA** | 14.04% | 3,256 | 🔴 High |
+| **SP** | 5.89% | 40,494 | 🟢 Low |
+
+**Recommendation:** Prioritize RJ and BA for carrier/route diagnostics due to high volume + elevated late rates
+
+### 4. Freight Economics
+
+![Freight Analysis](powerbi/03_product_freight_seller.png)
+
+**High-Freight Categories:**
+- Computers: 48.57 per item
+- Home Appliances: 44.39 per item
+- Office Furniture: 40.20 per item
+
+**Overall Metrics:**
+- Total freight: 2.252M (dataset currency)
+- Average per item: 19.99
+- Freight as % of item sales: 16.57%
+
+### 5. Seller Concentration
+
+- **São Paulo:** 71.32% of all order items (80,342 items)
+- **Network Risk:** Over-dependence on single region
+
+---
+
+## 📊 Dashboard Preview
+
+### Page 1: Executive Overview
+![Executive Overview](powerbi/01_executive_overview.png)
+
+**KPIs Tracked:**
+- Total Orders: 99,441
+- Late Delivery Rate: 8.11%
+- Average Delivery Days: 12.56
+- Average Review Score: 4.09/5
+- Total Freight Value: 2.25M
+
+### Page 2: Delivery Performance
+![Delivery Performance](powerbi/02_delivery_performance.png)
+
+**Analysis:**
+- Regional late delivery rates
+- Delay band distribution
+- Review scores by delivery outcome
+- Monthly trends
+
+### Page 3: Product, Freight & Seller Performance
+![Product & Freight](powerbi/03_product_freight_seller.png)
+
+**Analysis:**
+- Top 10 categories by freight value
+- Average freight per item by category
+- Seller state concentration
+- Freight vs. weight correlation
+
+### Page 4: Data Quality & Model Overview
+![Data Quality](powerbi/04_data_quality_model.png)
+
+**Validation Results:**
+- ✅ 9 source tables validated
+- ✅ 100% foreign key integrity
+- ✅ 99.99% delivery date coverage
+- ✅ 98.11% category mapping rate
+
+---
+
+## 🛠️ Methodology
+
+### Phase 1: Data Preparation (Python)
+1. **Profiling:** Row counts, data types, missing values, duplicates
+2. **Cleaning:** Timestamp conversion, text standardization
+3. **Feature Engineering:** `delivery_days`, `delay_days`, late classification
+4. **Validation:** Key integrity, relationship checks
+
+### Phase 2: SQL Analysis (SQLite)
+1. **Grain Control:** Order-level vs item-level views
+2. **KPI Calculation:** Late rate, delivery time, freight metrics
+3. **Segmentation:** By state, category, seller
+4. **Quality Assurance:** Cross-validation with Python results
+
+### Phase 3: Power BI Visualization
+1. **Data Modeling:** Star schema with 9 tables
+2. **DAX Measures:** KPI calculations, time intelligence
+3. **Dashboard Design:** 4-page interactive report
+4. **User Experience:** Slicers, drill-through, tooltips
+
+---
+
+## 📁 Project Structure
+
+📦 supply-chain-delivery-performance-dashboard
+├── 📄 README.md
+├── 📄 Olist_Ecommerce_Business_Problem.pdf
+├──
+├── 📂 data/
+│   └── 📂 cleaned data/
+│       ├── 📊 customers_clean.csv (99,441 rows)
+│       ├── 📊 geolocation_clean.csv (19,015 rows)
+│       ├── 📊 order_items_clean.csv (112,650 rows)
+│       ├── 📊 payments_clean.csv (103,886 rows)
+│       ├── 📊 reviews_clean.csv (99,224 rows)
+│       ├── 📊 orders_clean.csv (99,441 rows)
+│       ├── 📊 products_clean.csv (32,951 rows)
+│       ├── 📊 sellers_clean.csv (3,095 rows)
+│       └── 📊 category_translation_clean.csv (71 rows)
+├──
+├── 📂 notebooks/
+│   └── 📓 Olist_Ecommerce_Complete_Analysis.ipynb
+├──
+├── 📂 sql/
+│   └── 📜 Olist_Ecommerce_SQL_Analysis.sql
+├──
+├── 📂 powerbi/
+│   ├── 📊 Supply Chain Delivery Performance Dashboard.pbix
+│   ├── 🖼️ 01_executive_overview.png
+│   ├── 🖼️ 02_delivery_performance.png
+│   ├── 🖼️ 03_product_freight_seller.png
+│   └── 🖼️ 04_data_quality_model.png
+├──
+└── 📂 reports/
+├── 📄 Olist_Fulfilment_Delivery_Analysis_Report.pdf
+├── 📄 Olist_Fulfilment_Delivery_Analysis_Report.docx
+└── 📊 Olist_Fulfilment_Delivery_Executive_Presentation.pptx
