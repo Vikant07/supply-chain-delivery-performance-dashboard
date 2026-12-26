@@ -1,219 +1,210 @@
-# 🚚 Supply Chain Delivery Performance Dashboard
+# Supply Chain Delivery Performance Dashboard
+### Olist E-commerce Fulfilment & Delivery Performance Analysis
 
-**End-to-End Analytics | Python · SQL · Power BI**
+**End-to-end data analytics project | Python · SQL (SQLite) · Power BI**
 
-[![Python](https://img.shields.io/badge/Python-3.8%2B-blue)](https://www.python.org/)
-[![SQL](https://img.shields.io/badge/SQL-SQLite-orange)](https://www.sqlite.org/)
-[![Power BI](https://img.shields.io/badge/Power%20BI-DAX-yellow)](https://powerbi.microsoft.com/)
+This project analyses the Olist Brazilian e-commerce marketplace dataset to understand delivery reliability, fulfilment timelines, customer review patterns, freight values, customer geography and seller distribution.
 
----
-
-## 📌 Project Overview
-
-Analyzed **99,441 e-commerce orders** from Olist Brazilian marketplace to identify delivery performance bottlenecks, optimize freight economics, and improve customer satisfaction through data-driven logistics strategies.
-
-**Business Impact:** Uncovered **8.11% late delivery rate** costing significant customer satisfaction (1.73-point review score gap), identified high-risk regions (RJ, BA) for targeted carrier diagnostics, and revealed **71.32% seller concentration** in São Paulo creating network vulnerability.
+The work is organised as a reproducible analytical workflow: data preparation and exploratory analysis in Python, business-focused queries in SQLite, and an interactive Power BI dashboard for performance monitoring.
 
 ---
 
-## 🎯 Executive Summary
+## 1. Business Problem
 
-### Key Findings
+An e-commerce order moves through several fulfilment stages, from purchase and approval to seller preparation, carrier handover and final delivery. Delays, freight charges and customer feedback provide useful signals about where the fulfilment operation may need closer investigation.
 
-| Metric | Result | Business Impact |
-|--------|--------|-----------------|
-| **Late Delivery Rate** | 8.11% (7,826 orders) | Material service quality issue |
-| **Review Score Gap** | 4.29 vs 2.57 (on-time vs late) | 1.73-point satisfaction loss |
-| **High-Risk Regions** | RJ (13.47%), BA (14.04%) | Priority for carrier diagnostics |
-| **Seller Concentration** | 71.32% in São Paulo | Network vulnerability |
-| **Avg Delivery Time** | 12.56 days | Baseline for improvement |
+**Main business question**
 
-### Strategic Recommendations
+> How does delivery performance vary across customer regions and product categories, and how are delivery outcomes associated with customer review scores and freight values?
 
-1. **Immediate:** Regional carrier diagnostic for RJ and BA
-2. **Short-term:** Freight optimization for high-cost categories (computers, appliances)
-3. **Long-term:** Predictive late-risk model using pre-dispatch features
+The analysis focuses on:
+- Measuring delivery time and late-delivery performance for eligible delivered orders.
+- Comparing review scores for late and on-time/early delivered orders.
+- Identifying state-level differences in delivery performance.
+- Examining freight values across product categories.
+- Understanding the geographic distribution of sellers.
+- Presenting the results in a Power BI dashboard for business review.
 
----
-
-## 📊 Dataset
-
-**Source:** [Olist Brazilian E-Commerce Public Dataset](https://www.kaggle.com/datasets/olistbr/brazilian-ecommerce) (Kaggle)
-
-| Table | Rows | Purpose |
-|-------|------|---------|
-| `orders_clean` | 99,441 | Order status and delivery timestamps |
-| `order_items_clean` | 112,650 | Item-level product, seller, freight details |
-| `customers_clean` | 99,441 | Customer location (ZIP, city, state) |
-| `payments_clean` | 103,886 | Payment type, installments, value |
-| `reviews_clean` | 99,224 | Review scores and comments |
-| `products_clean` | 32,951 | Product category and attributes |
-| `sellers_clean` | 3,095 | Seller location |
-| `geolocation_clean` | 19,015 | ZIP-prefix coordinates |
-| `category_translation_clean` | 71 | Portuguese-to-English mapping |
-
-**Time Period:** September 2016 - October 2018
+The analysis is descriptive. Observed relationships are treated as associations and are not presented as proof of causation.
 
 ---
 
-## 🔧 Tech Stack
+## 2. Dataset
 
-| Tool | Purpose |
-|------|---------|
-| **Python (Pandas, NumPy)** | Data cleaning, feature engineering, EDA |
-| **SQL (SQLite)** | Analytical views, KPI calculations, data validation |
-| **Power BI** | Interactive dashboards, DAX measures, KPI tracking |
-| **Jupyter Notebook** | Documented analytical workflow |
+**Source:** [Olist Brazilian E-Commerce Public Dataset on Kaggle](https://www.kaggle.com/datasets/olistbr/brazilian-ecommerce)
 
----
+The repository contains nine cleaned CSV tables:
 
-## 📈 Key Insights
+| Table | Analytical purpose | Natural grain |
+|---|---|---|
+| `orders_clean` | Order status and delivery timestamps | One row per order |
+| `order_items_clean` | Product, seller, price and freight details | One row per order item |
+| `customers_clean` | Customer location attributes | One row per customer record |
+| `payments_clean` | Payment method, sequence and value | One row per payment record |
+| `reviews_clean` | Customer review scores and review details | One row per review record |
+| `products_clean` | Product category and physical attributes | One row per product |
+| `sellers_clean` | Seller location attributes | One row per seller |
+| `geolocation_clean` | ZIP-prefix location information | One row per ZIP prefix |
+| `category_translation_clean` | Portuguese-to-English category mapping | One row per category mapping |
 
-### 1. Delivery Reliability
-
-![Delivery Outcome](powerbi/01_executive_overview.png)
-
-- **91.89%** of orders delivered on-time/early
-- **8.11%** (7,826 orders) delivered late
-- Late orders average **9.55 days** delay beyond estimate
-
-### 2. Customer Satisfaction Impact
-
-![Review Scores](powerbi/02_delivery_performance.png)
-
-| Delivery Outcome | Avg Review Score | Orders |
-|------------------|------------------|--------|
-| On-time/Early | 4.29/5 | 88,644 |
-| Late | 2.57/5 | 7,826 |
-
-**Key Insight:** Late deliveries correlate with **40% lower customer satisfaction**
-
-### 3. Regional Performance
-
-| State | Late Rate | Eligible Orders | Priority |
-|-------|-----------|-----------------|----------|
-| **RJ** | 13.47% | 12,350 | 🔴 High |
-| **BA** | 14.04% | 3,256 | 🔴 High |
-| **SP** | 5.89% | 40,494 | 🟢 Low |
-
-**Recommendation:** Prioritize RJ and BA for carrier/route diagnostics due to high volume + elevated late rates
-
-### 4. Freight Economics
-
-![Freight Analysis](powerbi/03_product_freight_seller.png)
-
-**High-Freight Categories:**
-- Computers: 48.57 per item
-- Home Appliances: 44.39 per item
-- Office Furniture: 40.20 per item
-
-**Overall Metrics:**
-- Total freight: 2.252M (dataset currency)
-- Average per item: 19.99
-- Freight as % of item sales: 16.57%
-
-### 5. Seller Concentration
-
-- **São Paulo:** 71.32% of all order items (80,342 items)
-- **Network Risk:** Over-dependence on single region
+**Important grain consideration:** An order may contain multiple items, payment records or reviews. The Python and SQL workflows summarise these one-to-many tables to order level before using them in order-level comparisons. Product-category and seller analyses remain at order-item level.
 
 ---
 
-## 📊 Dashboard Preview
+## 3. Tools & Technologies
 
-### Page 1: Executive Overview
-![Executive Overview](powerbi/01_executive_overview.png)
-
-**KPIs Tracked:**
-- Total Orders: 99,441
-- Late Delivery Rate: 8.11%
-- Average Delivery Days: 12.56
-- Average Review Score: 4.09/5
-- Total Freight Value: 2.25M
-
-### Page 2: Delivery Performance
-![Delivery Performance](powerbi/02_delivery_performance.png)
-
-**Analysis:**
-- Regional late delivery rates
-- Delay band distribution
-- Review scores by delivery outcome
-- Monthly trends
-
-### Page 3: Product, Freight & Seller Performance
-![Product & Freight](powerbi/03_product_freight_seller.png)
-
-**Analysis:**
-- Top 10 categories by freight value
-- Average freight per item by category
-- Seller state concentration
-- Freight vs. weight correlation
-
-### Page 4: Data Quality & Model Overview
-![Data Quality](powerbi/04_data_quality_model.png)
-
-**Validation Results:**
-- ✅ 9 source tables validated
-- ✅ 100% foreign key integrity
-- ✅ 99.99% delivery date coverage
-- ✅ 98.11% category mapping rate
+| Tool | Role in the project |
+|---|---|
+| Python | Data inspection, cleaning, feature engineering and exploratory analysis |
+| pandas | Tabular data preparation, grouping, merging and KPI calculations |
+| NumPy | Numerical operations |
+| Matplotlib | Exploratory charts |
+| SQL / SQLite | Data-quality checks, analytical views and segmented KPI queries |
+| Power BI | Interactive dashboard and business-facing performance views |
+| Jupyter Notebook | Documented analysis workflow |
 
 ---
 
-## 🛠️ Methodology
+## 4. Analytical Methodology
 
-### Phase 1: Data Preparation (Python)
-1. **Profiling:** Row counts, data types, missing values, duplicates
-2. **Cleaning:** Timestamp conversion, text standardization
-3. **Feature Engineering:** `delivery_days`, `delay_days`, late classification
-4. **Validation:** Key integrity, relationship checks
+### Python — Data preparation and exploratory analysis
 
-### Phase 2: SQL Analysis (SQLite)
-1. **Grain Control:** Order-level vs item-level views
-2. **KPI Calculation:** Late rate, delivery time, freight metrics
-3. **Segmentation:** By state, category, seller
-4. **Quality Assurance:** Cross-validation with Python results
+The notebook:
+1. Loads the nine Olist tables from the repository's `data/cleaned data/` folder or the original Kaggle input files.
+2. Inspects table dimensions, data types, missing values and duplicate records.
+3. Checks key uniqueness at the appropriate table grain.
+4. Converts date fields before deriving delivery measures.
+5. Creates delivery duration, delivery delay and late-delivery classification fields.
+6. Aggregates item, payment and review records before joining them to the order-level dataset.
+7. Explores delivery performance by customer state, review outcome, product category and seller state.
+8. Exports the cleaned relational tables and EDA summary tables separately.
 
-### Phase 3: Power BI Visualization
-1. **Data Modeling:** Star schema with 9 tables
-2. **DAX Measures:** KPI calculations, time intelligence
-3. **Dashboard Design:** 4-page interactive report
-4. **User Experience:** Slicers, drill-through, tooltips
+### SQL — Business analysis
+
+The SQLite script:
+- Checks source-table availability and key relationships.
+- Creates an order-level analytical view.
+- Creates an order-item-level analytical view.
+- Aggregates payments, reviews and order items before order-level joins.
+- Calculates delivery KPIs and compares review outcomes.
+- Segments delivery performance by customer state.
+- Examines category freight metrics and seller geography.
+
+### Power BI — Performance monitoring
+
+The existing Power BI report presents the analysis through four dashboard areas:
+
+1. **Executive Overview** — high-level delivery and fulfilment indicators.
+2. **Delivery Performance** — delivery outcomes, regional performance and review comparisons.
+3. **Product, Freight & Seller Performance** — category freight patterns and seller geography.
+4. **Data Quality & Model Overview** — data structure and model-related information.
+
+The Power BI report is included as an existing project deliverable.
 
 ---
 
-## 📁 Project Structure
+## 5. KPI Definitions
 
-📦 supply-chain-delivery-performance-dashboard
-├── 📄 README.md
-├── 📄 Olist_Ecommerce_Business_Problem.pdf
-├──
-├── 📂 data/
-│   └── 📂 cleaned data/
-│       ├── 📊 customers_clean.csv (99,441 rows)
-│       ├── 📊 geolocation_clean.csv (19,015 rows)
-│       ├── 📊 order_items_clean.csv (112,650 rows)
-│       ├── 📊 payments_clean.csv (103,886 rows)
-│       ├── 📊 reviews_clean.csv (99,224 rows)
-│       ├── 📊 orders_clean.csv (99,441 rows)
-│       ├── 📊 products_clean.csv (32,951 rows)
-│       ├── 📊 sellers_clean.csv (3,095 rows)
-│       └── 📊 category_translation_clean.csv (71 rows)
-├──
-├── 📂 notebooks/
-│   └── 📓 Olist_Ecommerce_Complete_Analysis.ipynb
-├──
-├── 📂 sql/
-│   └── 📜 Olist_Ecommerce_SQL_Analysis.sql
-├──
-├── 📂 powerbi/
-│   ├── 📊 Supply Chain Delivery Performance Dashboard.pbix
-│   ├── 🖼️ 01_executive_overview.png
-│   ├── 🖼️ 02_delivery_performance.png
-│   ├── 🖼️ 03_product_freight_seller.png
-│   └── 🖼️ 04_data_quality_model.png
-├──
-└── 📂 reports/
-├── 📄 Olist_Fulfilment_Delivery_Analysis_Report.pdf
-├── 📄 Olist_Fulfilment_Delivery_Analysis_Report.docx
-└── 📊 Olist_Fulfilment_Delivery_Executive_Presentation.pptx
+| KPI | Definition | Calculation grain |
+|---|---|---|
+| Eligible delivered orders | Delivered orders with the purchase, actual delivery and estimated delivery dates required for the analysis | Order |
+| Late orders | Eligible delivered orders where actual delivery occurred after the estimated delivery date | Order |
+| Late-delivery rate | Late orders divided by eligible delivered orders, multiplied by 100 | Order |
+| Delivery days | Actual customer delivery timestamp minus purchase timestamp | Order |
+| Delay days | Actual customer delivery timestamp minus estimated delivery timestamp | Order |
+| Average freight per item | Mean freight value across order-item records | Order item |
+| Total freight per order | Sum of item freight values within each order | Order |
+| Average review score by delivery outcome | Mean of each order's review-score average, grouped by delivery outcome | Order |
+
+Orders without the required delivery dates are excluded from delivery-rate calculations rather than being classified as late or on time. Review-score comparisons are descriptive and do not establish that delivery timing alone caused a review outcome.
+
+---
+
+## 6. Dashboard Preview
+
+### Page 1 — Executive Overview
+
+![Executive Overview](powerbi/overview.png)
+
+### Page 2 — Delivery Performance
+
+![Delivery Performance](powerbi/page%202.png)
+
+### Page 3 — Product, Freight & Seller Performance
+
+![Product, Freight and Seller Performance](powerbi/page%203.png)
+
+### Page 4 — Data Quality & Model Overview
+
+![Data Quality and Model Overview](powerbi/page%204.png)
+
+---
+
+## 7. Repository Structure
+
+```text
+supply-chain-delivery-performance-dashboard/
+├── README.md
+├── Olist_Ecommerce_Business_Problem.pdf
+├── data/
+│   └── cleaned data/
+│       ├── customers_clean.csv
+│       ├── geolocation_clean.csv
+│       ├── order_items_clean.csv
+│       ├── orders_clean.csv
+│       ├── payments_clean.csv
+│       ├── products_clean.csv
+│       ├── reviews_clean.csv
+│       ├── sellers_clean.csv
+│       └── category_translation_clean.csv
+├── notebooks/
+│   └── Olist_Ecommerce_Complete_Analysis.ipynb
+├── sql/
+│   └── Olist_Ecommerce_SQL_Analysis.sql
+├── powerbi/
+│   ├── Supply Chain Delivery Performance Dashboard.pbix
+│   ├── overview.png
+│   ├── page 2.png
+│   ├── page 3.png
+│   └── page 4.png
+└── reports/
+    ├── Olist_Fulfilment_Delivery_Analysis_Report.pdf
+    ├── Olist_Fulfilment_Delivery_Analysis_Report (1).docx
+    └── Olist_Fulfilment_Delivery_Executive_Presentation.pptx
+```
+
+---
+
+## 8. Key Analytical Considerations
+
+- **Different table grains:** Orders, order items, payments and reviews are not interchangeable. Aggregation is required before combining one-to-many tables for order-level metrics.
+- **Date eligibility:** Delivery-rate calculations require valid purchase, actual delivery and estimated delivery dates.
+- **Missing values:** Missing delivery dates are not automatically treated as late or on-time.
+- **Review interpretation:** Differences in average review scores are associations, not causal estimates.
+- **Freight interpretation:** Freight per item and total freight per order are distinct measures and should be labelled separately.
+- **Geographic interpretation:** State and seller concentration should be interpreted with the relevant order, item or seller counts.
+- **Historical scope:** The dataset represents historical marketplace activity and is not a live operational feed.
+
+---
+
+## 9. Business Use
+
+The analysis is designed to help an e-commerce operations team:
+- Monitor delivery reliability using a clearly defined eligible-order denominator.
+- Identify customer regions that may warrant further fulfilment investigation.
+- Compare delivery outcomes with customer review patterns.
+- Understand how freight values vary across product categories.
+- Review seller distribution when assessing fulfilment network concentration.
+
+These outputs support operational investigation and prioritisation. They should not be interpreted as proof of carrier fault, financial loss or causal impact without additional operational and cost data.
+
+---
+
+## 10. Project Files
+
+- [Python analysis notebook](notebooks/Olist_Ecommerce_Complete_Analysis.ipynb)
+- [SQLite analysis script](sql/Olist_Ecommerce_SQL_Analysis.sql)
+- [Power BI dashboard](powerbi/Supply%20Chain%20Delivery%20Performance%20Dashboard.pbix)
+- [Project report (PDF)](reports/Olist_Fulfilment_Delivery_Analysis_Report.pdf)
+- [Executive presentation (PPTX)](reports/Olist_Fulfilment_Delivery_Executive_Presentation.pptx)
+
