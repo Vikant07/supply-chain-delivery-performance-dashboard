@@ -34,11 +34,14 @@
 --   - Category and seller performance are analysed at order-item grain.
 --
 -- METRIC DEFINITIONS:
---   - Eligible delivered order: delivered order with delivery_days and
---     delay_days available.
---   - Late order: delay_days > 0 (actual delivery after estimated date).
---   - On-time / early: delay_days <= 0.
---   - If delay_days is NULL, the order is not classified as late or on-time.
+--   - Eligible delivered order: delivered order with purchase, actual-delivery
+--     and estimated-delivery timestamps available.
+--   - delivery_days: elapsed timestamp duration from purchase to delivery.
+--   - delay_days: whole calendar-day difference between actual and estimated delivery.
+--   - Late order: actual delivery calendar date is after estimated calendar date.
+--   - Same-calendar-day delivery is on time, even if the timestamp is later.
+--   - Python and SQL use this same calendar-date business rule.
+--   - Missing required dates are excluded from delivery-rate denominators.
 -- ============================================================================
 
 
@@ -218,11 +221,21 @@ SELECT
     o.order_delivered_customer_date,
     o.order_estimated_delivery_date,
     o.delivery_days,
-    o.delay_days,
     CASE
-        WHEN o.delay_days > 0 THEN 1
-        WHEN o.delay_days IS NOT NULL THEN 0
+        WHEN o.order_delivered_customer_date IS NOT NULL
+         AND o.order_estimated_delivery_date IS NOT NULL
+        THEN CAST(
+            julianday(date(o.order_delivered_customer_date))
+            - julianday(date(o.order_estimated_delivery_date))
+            AS INTEGER
+        )
         ELSE NULL
+    END AS delay_days,
+    CASE
+        WHEN o.order_delivered_customer_date IS NULL
+          OR o.order_estimated_delivery_date IS NULL THEN NULL
+        WHEN date(o.order_delivered_customer_date) > date(o.order_estimated_delivery_date) THEN 1
+        ELSE 0
     END AS is_late_delivery,
     i.order_item_count,
     i.product_count,
@@ -267,11 +280,21 @@ SELECT
     o.order_delivered_customer_date,
     o.order_estimated_delivery_date,
     o.delivery_days,
-    o.delay_days,
     CASE
-        WHEN o.delay_days > 0 THEN 1
-        WHEN o.delay_days IS NOT NULL THEN 0
+        WHEN o.order_delivered_customer_date IS NOT NULL
+         AND o.order_estimated_delivery_date IS NOT NULL
+        THEN CAST(
+            julianday(date(o.order_delivered_customer_date))
+            - julianday(date(o.order_estimated_delivery_date))
+            AS INTEGER
+        )
         ELSE NULL
+    END AS delay_days,
+    CASE
+        WHEN o.order_delivered_customer_date IS NULL
+          OR o.order_estimated_delivery_date IS NULL THEN NULL
+        WHEN date(o.order_delivered_customer_date) > date(o.order_estimated_delivery_date) THEN 1
+        ELSE 0
     END AS is_late_delivery,
     oi.shipping_limit_date,
     oi.price AS item_price,
@@ -301,6 +324,7 @@ LEFT JOIN sellers_clean AS s
 -- ============================================================================
 -- SECTION 5: OVERALL DELIVERY KPI SUMMARY
 -- Denominator: delivered orders with purchase, actual-delivery and estimated-delivery dates available.
+-- Same-calendar-day delivery is on time; delay_days is derived from calendar dates in the view.
 -- AVG(avg_review_score) is an order-weighted average of each order's review average.
 -- ============================================================================
 
@@ -359,7 +383,7 @@ SELECT
         2
     ) AS late_delivery_rate_percent,
     ROUND(AVG(delivery_days), 2) AS average_delivery_days,
-    ROUND(AVG(avg_review_score), 2) AS average_review_score,
+    ROUND(AVG(avg_review_score), 2) AS order_weighted_average_review_score,
     ROUND(AVG(total_freight_value), 2) AS average_total_freight_per_order
 FROM v_order_level_analysis
 WHERE order_status = 'delivered'
@@ -378,7 +402,7 @@ SELECT
         100.0 * SUM(CASE WHEN is_late_delivery = 1 THEN 1 ELSE 0 END) / NULLIF(COUNT(*), 0),
         2
     ) AS late_delivery_rate_percent,
-    ROUND(AVG(avg_review_score), 2) AS average_review_score
+    ROUND(AVG(avg_review_score), 2) AS order_weighted_average_review_score
 FROM v_order_level_analysis
 WHERE order_status = 'delivered'
   AND delay_days IS NOT NULL
@@ -454,6 +478,7 @@ ORDER BY order_items DESC;
 
 -- ============================================================================
 -- SECTION 10: DELAY BANDS AND CUSTOMER REVIEWS
+-- delay_days is a whole calendar-day difference, so the integer bands below cover all classifiable orders.
 -- Delay bands make it easier to compare early and late deliveries.
 -- ============================================================================
 
@@ -465,11 +490,11 @@ SELECT
         WHEN delay_days BETWEEN 1 AND 3 THEN '1-3 days late'
         WHEN delay_days BETWEEN 4 AND 7 THEN '4-7 days late'
         WHEN delay_days > 7 THEN 'More than 7 days late'
-        ELSE 'Unknown'
+        ELSE 'Unknown / not classifiable'
     END AS delay_band,
     COUNT(*) AS eligible_orders,
     COUNT(avg_review_score) AS orders_with_review,
-    ROUND(AVG(avg_review_score), 2) AS average_review_score,
+    ROUND(AVG(avg_review_score), 2) AS order_weighted_average_review_score,
     ROUND(AVG(delay_days), 2) AS average_delay_days,
     ROUND(AVG(delivery_days), 2) AS average_delivery_days
 FROM v_order_level_analysis
