@@ -66,16 +66,23 @@ Orders, items, payments and reviews have different grains. One-to-many tables mu
 - São Paulo represented 71.32% of seller-side order-item volume (80,342 items across 1,849 sellers).
 - Freight represented 16.57% of recorded item sales at full item-table grain.
 
-## Power BI dashboard
+## Power BI dashboard — four report pages
 
-The four dashboard images are stored in powerbi/:
+The dashboard is organised into four separate report pages. Each image below is an individual page view; there is no single combined full-screen dashboard image in this README.
 
-1. [Executive Overview](powerbi/overview.png)
-2. [Delivery & Logistics Performance](powerbi/page%202.png)
-3. [Product, Freight & Seller Performance](powerbi/page%203.png)
-4. [Data Quality & Model Overview](powerbi/page%204.png)
+### 1. Executive Overview
+![Executive Overview — Power BI](powerbi/overview.png)
 
-The latest Page 4 screenshot now shows table-wise source row counts and the Executive Overview shows 99K unique orders. However, small table labels round to 0.00M and should use Display units = None. The missing-value chart shows 0 for each table because the current calculation checks only a selected key column, not all columns; rename it to a primary-key missing check or rebuild it as a full null-cell audit. The category chart shows 71 mapped / 3 unmapped distinct categories (95.95%), which is a different denominator from the reviewed report's 98.11% product-row translation coverage. The review KPI's 99.33% also differs from 99.23% across all orders; label its denominator. Chart 5's 100% bars appear to show primary-key completeness, not FK referential integrity. The governance matrix contains eight entries including Calendar and omits geolocation_clean and category_translation_clean. The monthly late-rate spike still needs denominator and filter-context validation.
+### 2. Delivery & Logistics Performance
+![Delivery and Logistics Performance — Power BI](powerbi/page%202.png)
+
+### 3. Product, Freight & Seller Performance
+![Product, Freight and Seller Performance — Power BI](powerbi/page%203.png)
+
+### 4. Data Quality, Governance & Model Overview
+![Data Quality, Governance and Model Overview — Power BI](powerbi/page%204.png)
+
+**Dashboard QA notes:** The Data Quality page's missing-value visual currently checks selected key columns rather than every column in each table. Its category-mapping KPI uses distinct category labels (71 mapped / 3 unmapped; 95.95%), while the analysis report's 98.11% is product-row translation coverage. The review KPI also needs its denominator labelled. These are different measures, not directly interchangeable. The four pages should be read with the KPI definitions and limitations in the project report.
 
 ## Important verification note
 
