@@ -15,7 +15,7 @@ The full 17-slide PowerPoint deck is supplied as a downloadable deliverable. Thi
 11. Power BI: Delivery & Logistics Performance — supplied screenshot.
 12. Power BI: Product, Freight & Seller Performance — supplied screenshot.
 13. Power BI: Data Quality & Model Overview — supplied screenshot.
-14. Dashboard QA — order vs item grain, per-table row counts, missingness and monthly-rate caveats.
+14. Dashboard QA — latest source row counts are per table; missing-value chart is key-column-only; mapping/review KPI denominators need labels; 100% bars are PK completeness; governance matrix is an eight-row subset; monthly-rate spike needs denominator validation.
 15. Limitations & Verification Status — notebook scope mismatch, missing operational variables and no causal claims.
 16. Recommendations & 90-Day Roadmap — P1 KPI and regional diagnostics; P2 freight and seller analyses; P3 risk modelling after instrumentation.
 17. Conclusion & Management Decision — adopt definitions, correct visuals and sponsor diagnostics.
