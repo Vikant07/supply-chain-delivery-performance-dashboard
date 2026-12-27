@@ -33,6 +33,24 @@ The analysis uses nine cleaned relational tables covering purchase dates from 04
 | geolocation_clean | 19,015 | One row per aggregated ZIP-prefix lookup |
 | category_translation_clean | 71 | One row per category mapping |
 
+## Power BI dashboard evidence
+
+The Power BI report is presented as four separate page screenshots, replacing the need for a single full-screen composite image. The images below are the repository's current page assets.
+
+### Page 1 — Executive Overview
+![Executive Overview](../powerbi/overview.png)
+
+### Page 2 — Delivery & Logistics Performance
+![Delivery and Logistics Performance](../powerbi/page%202.png)
+
+### Page 3 — Product, Freight & Seller Performance
+![Product, Freight and Seller Performance](../powerbi/page%203.png)
+
+### Page 4 — Data Quality, Governance & Model Overview
+![Data Quality, Governance and Model Overview](../powerbi/page%204.png)
+
+**Visual QA:** Page 4's missing-value chart currently checks selected key columns, not every column. Its 95.95% category mapping is based on 71 mapped and 3 unmapped distinct category labels; the 98.11% figure elsewhere is product-row coverage. The review KPI denominator also differs and should be labelled. These distinctions are documented to avoid treating different grains as equivalent.
+
 ## Methodology
 
 1. Profile row counts, data types, missingness, duplicates, candidate keys and tested relationships.
